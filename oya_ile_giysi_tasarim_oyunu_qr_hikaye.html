@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oya ile Giysi Tasarım Oyunu | Gelenekten Geleceğe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QR Kod Oluşturma Kütüphanesi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF7F2;
+            color: #2D2622;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Kumaş dokusu arka plan efekti */
+        .linen-bg {
+            background-color: #FAF7F2;
+            background-image: radial-gradient(#E5DEC9 0.75px, transparent 0.75px), radial-gradient(#E5DEC9 0.75px, #FAF7F2 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        .canvas-grid {
+            background-color: #FFFFFF;
+            background-image: linear-gradient(to right, rgba(214, 204, 194, 0.25) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(214, 204, 194, 0.25) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1ECE1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C8B6A6;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A4907C;
+        }
+        /* Sahne üzerindeki motif seçimi */
+        .placed-motif {
+            position: absolute;
+            cursor: grab;
+            transform-origin: center center;
+            transition: filter 0.15s ease;
+            touch-action: none;
+        }
+        .placed-motif:active {
+            cursor: grabbing;
+        }
+        .placed-motif.selected {
+            outline: 2px dashed #B84A39;
+            outline-offset: 4px;
+            border-radius: 8px;
+            background-color: rgba(184, 74, 57, 0.05);
+        }
+        .placed-motif svg {
+            filter: drop-shadow(0px 3px 5px rgba(0, 0, 0, 0.22));
+            pointer-events: none;
+        }
+        /* Yerleştirme rehber rozetleri */
+        .zone-badge {
+            transition: all 0.25s ease;
+        }
+        .zone-highlight {
+            transform: scale(1.08);
+            background-color: rgba(184, 74, 57, 0.92) !important;
+            color: #FFF !important;
+            border-color: #FFF !important;
+            box-shadow: 0 4px 12px rgba(184, 74, 57, 0.35);
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="linen-bg min-h-screen flex flex-col">
+
+    <!-- Üst Başlık ve Navigasyon Çubuğu -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-[#E6DFD3] sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8C3B2B] to-[#B84A39] flex items-center justify-center text-white shadow-md shrink-0">
+                    <!-- Oya Çiçeği İkonu -->
+                    <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="3.5" fill="#FCD34D"/>
+                        <circle cx="16" cy="8" r="4" stroke="white" stroke-width="2"/>
+                        <circle cx="23" cy="13" r="4" stroke="white" stroke-width="2"/>
+                        <circle cx="20.5" cy="21.5" r="4" stroke="white" stroke-width="2"/>
+                        <circle cx="11.5" cy="21.5" r="4" stroke="white" stroke-width="2"/>
+                        <circle cx="9" cy="13" r="4" stroke="white" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-serif-title text-lg sm:text-xl font-bold text-[#2D2622] tracking-tight">
+                            Oya ile Giysi Tasarım Oyunu
+                        </h1>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F3EAE0] text-[#8C3B2B] border border-[#E2D2C1]">
+                            TÜBİTAK 2204-B • Sürdürülebilir Moda
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#6E6259] hidden sm:block">
+                        Gelenekten Geleceğe: Oya Motiflerinin Günlük Giyimde Dijital ve Sürdürülebilir Yansımaları
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4 Adımlı Süreç Göstergesi ve Aksiyon Butonları -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <button onclick="openCurrentStoryPreview()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#F3EAE0] hover:bg-[#E7D8C8] text-[#8C3B2B] border border-[#DFCBB7] transition flex items-center gap-1.5">
+                    <span>📖 QR Hikâye Kartı Önizle</span>
+                </button>
+                <button onclick="toggleHelpModal(true)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#F5EFE6] hover:bg-[#EAE0D2] text-[#4A3F37] border border-[#DFD3C3] transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-[#8C3B2B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Nasıl Oynanır? (4 Adım)</span>
+                </button>
+
+                <button onclick="openSaveModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#2B4C65] to-[#1E3A52] hover:from-[#223E54] hover:to-[#162C3F] text-white shadow-md hover:shadow-lg transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                    </svg>
+                    <span>Tasarımı Kaydet ve QR Kod Oluştur</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana 3 Sütunlu Tasarım Stüdyosu -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 1. SOL PANEL: Kıyafet Şablonu Seçimi -->
+        <section class="lg:col-span-3 bg-white rounded-2xl border border-[#E6DFD3] shadow-sm p-4 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-[#EFE9DF]">
+                    <span class="w-6 h-6 rounded-full bg-[#2B4C65] text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <h2 class="font-bold text-sm text-[#2D2622]">Kıyafet Şablonu Seçimi</h2>
+                </div>
+                <p class="text-xs text-[#6E6259] mb-3 leading-relaxed">
+                    İleri dönüşüm (upcycling) ile yenilemek istediğiniz günlük kıyafet şablonunu seçiniz:
+                </p>
+
+                <!-- Kıyafet Kartları -->
+                <div class="space-y-2.5" id="garment-selector">
+                    <!-- Kot Ceket -->
+                    <button onclick="selectGarment('jacket')" id="btn-garment-jacket" class="garment-btn w-full text-left p-3 rounded-xl border-2 border-[#2B4C65] bg-[#F2F6F9] transition flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-lg bg-[#3B5978] flex items-center justify-center text-white shrink-0 shadow-inner">
+                            <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                                <path d="M14 10L8 16L11 38H17V20L24 22L31 20V38H37L40 16L34 10L28 13H20L14 10Z" fill="#4A7298" stroke="#E2E8F0" stroke-width="1.8"/>
+                                <line x1="24" y1="22" x2="24" y2="38" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="2 2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm text-[#1E3A52]">Kot Ceket (Denim)</div>
+                            <div class="text-[11px] text-[#52677A]">Yaka, omuz robası, cep kapağı ve manşet</div>
+                        </div>
+                    </button>
+
+                    <!-- Beyaz Gömlek -->
+                    <button onclick="selectGarment('shirt')" id="btn-garment-shirt" class="garment-btn w-full text-left p-3 rounded-xl border-2 border-[#E6DFD3] bg-white hover:bg-[#FAF7F2] transition flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] flex items-center justify-center shrink-0">
+                            <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                                <path d="M15 9L8 15L11 39H37L40 15L33 9L24 14L15 9Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+                                <line x1="24" y1="14" x2="24" y2="39" stroke="#94A3B8" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm text-[#2D2622]">Beyaz Gömlek</div>
+                            <div class="text-[11px] text-[#6E6259]">Klasik yaka ucu, ön pat, cep ve kol manşeti</div>
+                        </div>
+                    </button>
+
+                    <!-- Basic Tişört -->
+                    <button onclick="selectGarment('tshirt')" id="btn-garment-tshirt" class="garment-btn w-full text-left p-3 rounded-xl border-2 border-[#E6DFD3] bg-white hover:bg-[#FAF7F2] transition flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-lg bg-[#FDF2E9] border border-[#E6D5C3] flex items-center justify-center shrink-0">
+                            <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                                <path d="M16 10C18 13 30 13 32 10L41 16L37 23L32 20V39H16V20L11 23L7 16L16 10Z" fill="#F8EFE6" stroke="#8C6D53" stroke-width="1.8"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm text-[#2D2622]">Basic Tişört</div>
+                            <div class="text-[11px] text-[#6E6259]">Bisiklet yaka çevresi, göğüs ve etek ucu</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Kumaş Rengi / Ton Seçeneği -->
+                <div class="mt-4 pt-3 border-t border-[#EFE9DF]">
+                    <label class="block text-xs font-semibold text-[#4A3F37] mb-2">Kumaş Zemin Rengi (İleri Dönüşüm):</label>
+                    <div class="flex items-center gap-2" id="color-swatches">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+
+                <!-- Yerleştirme Rehberi Rozetleri -->
+                <div class="mt-4 pt-3 border-t border-[#EFE9DF]">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-[#4A3F37]">Tasarım Bölgeleri Rehberi</span>
+                        <label class="inline-flex items-center cursor-pointer text-[11px] text-[#6E6259]">
+                            <input type="checkbox" id="toggle-zones" checked onchange="toggleZoneBadges()" class="mr-1.5 accent-[#B84A39]">
+                            Göster
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2 py-1 rounded-md bg-[#F5EFE6] text-[#5C4F45] text-[11px] font-medium border border-[#E2D8C9]">Yaka</span>
+                        <span class="px-2 py-1 rounded-md bg-[#F5EFE6] text-[#5C4F45] text-[11px] font-medium border border-[#E2D8C9]">Omuz / Roba</span>
+                        <span class="px-2 py-1 rounded-md bg-[#F5EFE6] text-[#5C4F45] text-[11px] font-medium border border-[#E2D8C9]">Cep Kapağı</span>
+                        <span class="px-2 py-1 rounded-md bg-[#F5EFE6] text-[#5C4F45] text-[11px] font-medium border border-[#E2D8C9]">Manşet</span>
+                        <span class="px-2 py-1 rounded-md bg-[#F5EFE6] text-[#5C4F45] text-[11px] font-medium border border-[#E2D8C9]">Etek Ucu</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Kontrol Butonları -->
+            <div class="mt-4 pt-3 border-t border-[#EFE9DF] grid grid-cols-2 gap-2">
+                <button onclick="undoLastAction()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#F5EFE6] hover:bg-[#EAE0D2] text-[#4A3F37] border border-[#DFD3C3] transition flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                    </svg>
+                    <span>Geri Al</span>
+                </button>
+                <button onclick="clearCanvas()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#FDF2F0] hover:bg-[#FADBD6] text-[#A93226] border border-[#F2C6C0] transition flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span>Temizle</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. ORTA SAHNE: Sürükle-Bırak Tasarım ve Ölçeklendirme -->
+        <section class="lg:col-span-5 bg-white rounded-2xl border border-[#E6DFD3] shadow-sm p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#EFE9DF]">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-[#B84A39] text-white text-xs font-bold flex items-center justify-center">3</span>
+                    <h2 class="font-bold text-sm text-[#2D2622]">Tasarım Atölyesi (Sürükle-Bırak & Ölçeklendir)</h2>
+                </div>
+                <span id="motif-counter" class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#F5EFE6] text-[#6E6259]">
+                    0 Motif Yerleştirildi
+                </span>
+            </div>
+
+            <!-- İnteraktif Giysi Sahnesi -->
+            <div id="design-stage"
+                 ondragover="handleDragOver(event)"
+                 ondrop="handleDrop(event)"
+                 onclick="deselectMotif(event)"
+                 class="relative flex-1 min-h-[430px] sm:min-h-[480px] rounded-xl border-2 border-dashed border-[#D6CCC2] canvas-grid flex items-center justify-center overflow-hidden">
+
+                <!-- Kıyafet SVG Konteyneri -->
+                <div id="garment-svg-container" class="w-[88%] max-w-[390px] pointer-events-none select-none transition-all duration-300">
+                    <!-- JS ile aktif kıyafet SVG çizimi buraya yerleştirilecek -->
+                </div>
+
+                <!-- Bölge Rehber Etiketleri (Sürükleme sırasında vurgulanır) -->
+                <div id="zone-badges-layer" class="absolute inset-0 pointer-events-none">
+                    <!-- JS ile kıyafete göre koordinatlandırılır -->
+                </div>
+
+                <!-- Kullanıcının Yerleştirdiği Oya Motifleri Katmanı -->
+                <div id="placed-motifs-layer" class="absolute inset-0"></div>
+
+                <!-- Boş Sahne İpucu -->
+                <div id="empty-hint" class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-[#E2D8C9] shadow-sm text-[11px] text-[#5C4F45] pointer-events-none whitespace-nowrap">
+                    Sağ paneldeki oya motiflerini sürükleyip kıyafet üzerine bırakın veya tıklayın
+                </div>
+            </div>
+
+            <!-- Seçili Motif Ölçeklendirme ve Döndürme Kontrol Paneli -->
+            <div id="motif-controls-bar" class="mt-3 p-3 rounded-xl bg-[#FAF7F2] border border-[#E2D8C9] transition-all">
+                <div id="no-selection-msg" class="text-xs text-[#7D7066] text-center py-1">
+                    Boyutunu değiştirmek veya döndürmek için sahnedeki bir oya motifinin üzerine tıklayın.
+                </div>
+
+                <div id="active-selection-controls" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span id="selected-motif-label" class="text-xs font-bold text-[#8C3B2B] truncate max-w-[200px]">Motif Adı</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="duplicateSelectedMotif()" title="Motifi Çoğalt" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F1ECE1] text-[#2D2622] border border-[#D6CCC2] text-xs font-medium flex items-center gap-1 transition">
+                                <span>+ Çoğalt</span>
+                            </button>
+                            <button onclick="deleteSelectedMotif()" title="Motifi Sil" class="px-2.5 py-1 rounded-lg bg-[#FDF2F0] hover:bg-[#FADBD6] text-[#A93226] border border-[#F2C6C0] text-xs font-medium flex items-center gap-1 transition">
+                                <span>Sil</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <!-- Boyut / Ölçek Kaydırıcısı -->
+                        <div class="bg-white px-3 py-2 rounded-lg border border-[#E6DFD3]">
+                            <div class="flex justify-between text-[11px] font-medium text-[#5C4F45] mb-1">
+                                <span>Boyut (Ölçek)</span>
+                                <span id="scale-value-text" class="font-bold text-[#2B4C65]">%100</span>
+                            </div>
+                            <input type="range" id="scale-slider" min="45" max="200" value="100" oninput="updateSelectedTransform()" class="w-full accent-[#2B4C65] cursor-pointer h-1.5 bg-[#E6DFD3] rounded-lg">
+                        </div>
+
+                        <!-- Döndürme Açısı Kaydırıcısı -->
+                        <div class="bg-white px-3 py-2 rounded-lg border border-[#E6DFD3]">
+                            <div class="flex justify-between text-[11px] font-medium text-[#5C4F45] mb-1">
+                                <span>Döndürme Açısı</span>
+                                <span id="rotate-value-text" class="font-bold text-[#B84A39]">0°</span>
+                            </div>
+                            <input type="range" id="rotate-slider" min="-180" max="180" value="0" oninput="updateSelectedTransform()" class="w-full accent-[#B84A39] cursor-pointer h-1.5 bg-[#E6DFD3] rounded-lg">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SAĞ PANEL: 10 Geleneksel Oya Motifi ve Bilgi Kartı -->
+        <section class="lg:col-span-4 bg-white rounded-2xl border border-[#E6DFD3] shadow-sm p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#EFE9DF]">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-[#2E6F40] text-white text-xs font-bold flex items-center justify-center">2</span>
+                    <h2 class="font-bold text-sm text-[#2D2622]">10 Geleneksel Oya Motifi</h2>
+                </div>
+                <span class="text-[11px] text-[#6E6259]">Tıkla veya Sürükle</span>
+            </div>
+
+            <!-- 10 Motif Izgarası -->
+            <div id="motifs-palette" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 gap-2 max-h-[285px] overflow-y-auto pr-1 mb-3">
+                <!-- JS ile 10 motif kartı oluşturulacak -->
+            </div>
+
+            <!-- Motif Sembolik Anlam ve Hikaye Bilgi Kartı -->
+            <div id="motif-info-card" class="flex-1 rounded-xl bg-gradient-to-br from-[#FDFBF7] to-[#F5EFE6] border border-[#DFD3C3] p-3.5 flex flex-col justify-between shadow-inner">
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <span id="info-technique" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#2B4C65] text-white mb-1">
+                                Tığ Oyası
+                            </span>
+                            <h3 id="info-title" class="font-serif-title font-bold text-base text-[#2D2622] leading-snug">
+                                1. Dörtlü Bahar Çiçeği Oyası
+                            </h3>
+                        </div>
+                        <div id="info-preview-svg" class="w-12 h-12 rounded-xl bg-white border border-[#E2D8C9] p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                            <!-- Seçili motif küçük önizleme -->
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 mt-2.5">
+                        <div class="bg-white/80 rounded-lg p-2.5 border border-[#E8E0D4]">
+                            <div class="text-[11px] font-bold text-[#8C3B2B] uppercase tracking-wide mb-0.5">
+                                Sembolik Anlamı ve İletişim Dili
+                            </div>
+                            <p id="info-meaning" class="text-xs text-[#3D352E] leading-relaxed">
+                                Sevgi, tazelik, baharın gelişi ve aile içi uyumu simgeler. Anadolu kadınının doğanın uyanışına duyduğu umudu ve neşeyi anlatan sözsüz bir iletişim motifidir.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/80 rounded-lg p-2.5 border border-[#E8E0D4]">
+                            <div class="text-[11px] font-bold text-[#2E6F40] uppercase tracking-wide mb-0.5">
+                                Çağdaş Giysi & İleri Dönüşüm Önerisi
+                            </div>
+                            <p id="info-placement" class="text-xs text-[#3D352E] leading-relaxed">
+                                Beyaz gömlek yaka ucu ve tişört ön panelinde odak noktası olarak kullanılması önerilir.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="addCurrentMotifToStage()" class="mt-3 w-full py-2.5 px-3 rounded-xl bg-[#8C3B2B] hover:bg-[#732F22] text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    <span>Bu Motifi Kıyafete Ekle</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ADIM 4: DİJİTAL KOMBİN KAYDI VE QR KOD EŞLEŞTİRME MODALI -->
+    <div id="save-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div id="print-area" class="bg-white rounded-2xl max-w-3xl w-full border border-[#E2D8C9] shadow-2xl overflow-hidden my-auto">
+            <!-- Modal Üst Şerit -->
+            <div class="bg-gradient-to-r from-[#2B4C65] to-[#1E3A52] px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-full bg-amber-400 text-[#1E3A52] font-bold text-xs flex items-center justify-center">4</span>
+                    <div>
+                        <h3 class="font-serif-title font-bold text-lg">İleri Dönüşüm (Upcycling) Referans Kartı & QR Kod</h3>
+                        <p class="text-xs text-slate-200">Gelenekten Geleceğe: Oya Motiflerinin Günlük Giyimde Dijital ve Sürdürülebilir Yansımaları</p>
+                    </div>
+                </div>
+                <button onclick="closeSaveModal()" class="no-print text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal İçerik -->
+            <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
+                <!-- Sol: Tasarım Önizleme Görseli -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center bg-[#FAF7F2] rounded-xl border border-[#E2D8C9] p-4">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8C3B2B] mb-2">Dijital Tasarım Şablonu</span>
+                    <img id="snapshot-preview" alt="Tasarlanan Giysi Önizlemesi" class="w-full max-w-[240px] h-auto rounded-lg bg-white border border-[#E6DFD3] shadow-sm p-2">
+                    <div class="mt-3 text-center">
+                        <span id="summary-garment-badge" class="inline-block px-3 py-1 rounded-full bg-[#2B4C65] text-white text-xs font-semibold">
+                            Kot Ceket Tasarımı
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Sağ: Tasarım Bilgileri, Motif Hikayeleri ve Dinamik QR Kod -->
+                <div class="md:col-span-7 flex flex-col justify-between space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 no-print">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-[#5C4F45] mb-1">Tasarımcı Öğrenci Adı</label>
+                            <input type="text" id="student-name-input" value="Muratpaşa BİLSEM Öğrencisi" oninput="regenerateQRCode()" class="w-full px-3 py-1.5 rounded-lg border border-[#D6CCC2] text-xs focus:outline-none focus:border-[#2B4C65]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-[#5C4F45] mb-1">Koleksiyon / Tasarım Adı</label>
+                            <input type="text" id="design-title-input" value="Anadolu İzleri İleri Dönüşüm" oninput="regenerateQRCode()" class="w-full px-3 py-1.5 rounded-lg border border-[#D6CCC2] text-xs focus:outline-none focus:border-[#2B4C65]">
+                        </div>
+                    </div>
+
+                    <!-- Kullanılan Motiflerin Hikayesi -->
+                    <div class="bg-[#FAF7F2] rounded-xl p-3 border border-[#E2D8C9]">
+                        <h4 class="text-xs font-bold text-[#2D2622] mb-1.5 flex items-center gap-1.5">
+                            <span>Kullanılan Oya Motifleri ve Kültürel Hikayesi:</span>
+                        </h4>
+                        <ul id="summary-motifs-list" class="space-y-1.5 text-xs text-[#4A3F37] max-h-[145px] overflow-y-auto pr-1">
+                            <!-- JS ile doldurulacak -->
+                        </ul>
+                    </div>
+
+                    <!-- Dinamik QR Kod Alanı -->
+                    <div class="bg-white rounded-xl p-3 border-2 border-dashed border-[#2B4C65]/40 space-y-2.5">
+                        <div class="no-print">
+                            <label class="block text-[11px] font-semibold text-[#5C4F45] mb-1">
+                                Yayınlanan Sayfa Linki (İsteğe bağlı — boş bırakılırsa otomatik hikâye bağlantısı/metni gömülür):
+                            </label>
+                            <input type="url" id="base-url-input" placeholder="Örn: https://oyasergisi.tiiny.site" oninput="regenerateQRCode()" class="w-full px-2.5 py-1.5 rounded-lg border border-[#D6CCC2] text-xs focus:outline-none focus:border-[#2B4C65]">
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div id="qrcode-container" class="p-2 bg-white border border-[#E2D8C9] rounded-lg shrink-0"></div>
+                            <div class="text-xs space-y-1 flex-1">
+                                <div class="font-bold text-[#1E3A52]">Dinamik Kıyafet Hikâye QR Kodu</div>
+                                <p class="text-[11px] text-[#5C4F45] leading-relaxed">
+                                    Bu QR kod kıyafetin etiketine dikilir; okutulduğunda motiflerin sembolik hikâyesini ve ileri dönüşüm kartını açar.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                    <span id="qr-design-code" class="inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-[#F1F5F9] text-[#334155]">
+                                        KOD: OYA-2026-01
+                                    </span>
+                                    <button type="button" onclick="downloadQRCodePNG()" class="no-print text-[11px] font-semibold px-2.5 py-0.5 rounded bg-[#2B4C65] text-white hover:bg-[#1E3A52] transition">
+                                        QR Kodu İndir (PNG)
+                                    </button>
+                                    <button type="button" onclick="openCurrentStoryPreview()" class="no-print text-[11px] font-semibold px-2.5 py-0.5 rounded bg-[#F3EAE0] text-[#8C3B2B] hover:bg-[#E7D8C8] transition">
+                                        Hikâye Ekranını Gör
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Alt Butonlar -->
+            <div class="no-print bg-[#FAF7F2] px-5 py-3.5 border-t border-[#E2D8C9] flex flex-wrap items-center justify-between gap-2">
+                <button onclick="closeSaveModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#5C4F45] hover:bg-[#EAE0D2] transition">
+                    Tasarım Atölyesine Dön
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="downloadDesignPNG()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2E6F40] hover:bg-[#245832] text-white shadow-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Tasarımı PNG İndir</span>
+                    </button>
+                    <button onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#8C3B2B] hover:bg-[#732F22] text-white shadow-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>Referans Kartını Yazdır</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NASIL OYNANIR? (4 ADIM KULLANIM KILAVUZU MODALI) -->
+    <div id="help-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full border border-[#E2D8C9] shadow-2xl overflow-hidden">
+            <div class="bg-[#8C3B2B] px-5 py-4 text-white flex items-center justify-between">
+                <h3 class="font-serif-title font-bold text-lg">Oya ile Giysi Tasarım Oyunu — 4 Adımlı Rehber</h3>
+                <button onclick="toggleHelpModal(false)" class="text-white/80 hover:text-white p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-[#3D352E]">
+                <div class="flex gap-3 p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3]">
+                    <span class="w-7 h-7 rounded-full bg-[#2B4C65] text-white font-bold flex items-center justify-center shrink-0">1</span>
+                    <div>
+                        <div class="font-bold text-sm text-[#2D2622]">Kıyafet Şablonu Seçimi</div>
+                        <p class="mt-0.5 text-[#5C4F45]">Sol panelden ileri dönüşümle yenilemek istediğiniz <strong>kot ceket, beyaz gömlek veya basic tişört</strong> şablonlarından birini seçin.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3]">
+                    <span class="w-7 h-7 rounded-full bg-[#2E6F40] text-white font-bold flex items-center justify-center shrink-0">2</span>
+                    <div>
+                        <div class="font-bold text-sm text-[#2D2622]">Motif Seçimi ve Bilgi Kartı</div>
+                        <p class="mt-0.5 text-[#5C4F45]">Sağ paneldeki 10 geleneksel oya motifinden birine tıklayarak yapım tekniğini ve sembolik anlamını anlatan bilgi kartını inceleyin.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3]">
+                    <span class="w-7 h-7 rounded-full bg-[#B84A39] text-white font-bold flex items-center justify-center shrink-0">3</span>
+                    <div>
+                        <div class="font-bold text-sm text-[#2D2622]">Sürükle-Bırak Tasarım ve Ölçeklendirme</div>
+                        <p class="mt-0.5 text-[#5C4F45]">Seçtiğiniz oya motifini kıyafetin yaka, cep, omuz veya manşet bölgelerine sürükleyip bırakın; boyut ve açısını alt çubuktan ayarlayın.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3 p-3 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3]">
+                    <span class="w-7 h-7 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center shrink-0">4</span>
+                    <div>
+                        <div class="font-bold text-sm text-[#2D2622]">Dijital Kombin Kaydı ve QR Kod Eşleştirme</div>
+                        <p class="mt-0.5 text-[#5C4F45]">Tasarımınızı tamamlayıp QR kodlu referans kartınızı oluşturun; kullanılmayan eski kıyafetlerinize gerçek oya dikerken şablon olarak kullanın.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-[#FAF7F2] border-t border-[#E6DFD3] text-right">
+                <button onclick="toggleHelpModal(false)" class="px-5 py-2 rounded-xl bg-[#2B4C65] text-white text-xs font-semibold hover:bg-[#1E3A52] transition">
+                    Anladım, Tasarıma Başla
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- QR KOD HİKAYE KARTI VE SANAL SERGİ GÖRÜNÜMÜ MODALI -->
+    <div id="story-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full border border-[#E2D8C9] shadow-2xl overflow-hidden my-auto">
+            <!-- Üst Başlık -->
+            <div class="bg-gradient-to-r from-[#8C3B2B] to-[#B84A39] px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-white/20 text-amber-100 mb-1">
+                        Somut Olmayan Kültürel Miras • QR Hikâye Kartı
+                    </span>
+                    <h3 id="story-design-title" class="font-serif-title font-bold text-lg sm:text-xl">
+                        Anadolu İzleri İleri Dönüşüm Tasarımı
+                    </h3>
+                </div>
+                <button onclick="closeStoryModal()" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Hikaye İçeriği -->
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- Tasarımcı ve Kıyafet Künyesi -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-[#FAF7F2] p-3.5 rounded-xl border border-[#E6DFD3] text-xs">
+                    <div>
+                        <span class="text-[#6E6259] block text-[11px]">Tasarımcı Öğrenci</span>
+                        <strong id="story-student-name" class="text-[#2D2622]">Muratpaşa BİLSEM Öğrencisi</strong>
+                    </div>
+                    <div>
+                        <span class="text-[#6E6259] block text-[11px]">İleri Dönüşüm Kıyafet</span>
+                        <strong id="story-garment-name" class="text-[#2B4C65]">Kot Ceket (Denim)</strong>
+                    </div>
+                    <div>
+                        <span class="text-[#6E6259] block text-[11px]">Sergi Kayıt Kodu</span>
+                        <strong id="story-code-badge" class="font-mono text-[#8C3B2B]">OYA-2026-01</strong>
+                    </div>
+                </div>
+
+                <!-- İleri Dönüşüm & Değerler Mesajı -->
+                <div class="bg-[#F2F6F9] border border-[#D4E1EB] rounded-xl p-3.5 text-xs text-[#1E3A52] leading-relaxed">
+                    <div class="font-bold mb-1 flex items-center gap-1.5">
+                        <span>♻️ Sürdürülebilir Moda ve Değerler Hikâyesi</span>
+                    </div>
+                    <p id="story-upcycle-note">
+                        Bu kıyafet, kullanılmayan eski giysilerin ileri dönüşüm (upcycling) yöntemiyle yeniden hayat bulması ve geleneksel Türk oya sanatının taşıdığı sevgi, sabır ve emek değerlerinin günlük yaşama taşınması amacıyla tasarlanmıştır.
+                    </p>
+                </div>
+
+                <!-- Kıyafette Yer Alan Oya Motiflerinin Detaylı Hikayeleri -->
+                <div>
+                    <h4 class="font-serif-title font-bold text-base text-[#2D2622] mb-2.5">
+                        Bu Kıyafetteki Oya Motiflerinin Sembolik Hikâyesi
+                    </h4>
+                    <div id="story-motifs-cards" class="space-y-3">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Kapatma ve Atölyeye Geçiş -->
+            <div class="bg-[#FAF7F2] px-5 py-3.5 border-t border-[#E2D8C9] flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-[#6E6259]">Antalya Muratpaşa BİLSEM • Gelenekten Geleceğe Projesi</span>
+                <button onclick="closeStoryModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2B4C65] hover:bg-[#1E3A52] text-white transition">
+                    Tasarım Atölyesini Aç
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Mesaj Kutusu (alert() yerine) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-[#2D2622] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="toast-message">Mesaj</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. GELENEKSEL OYA MOTİFLERİ VERİ TABANI (10 MOTİF)
+        // ==========================================
+        const OYA_MOTIFS = [
+            {
+                id: 1,
+                name: "Dörtlü Bahar Çiçeği Oyası",
+                technique: "Tığ Oyası",
+                meaning: "Sevgi, tazelik, baharın gelişi ve aile içi uyumu simgeler. Anadolu'da yeni başlangıçları ve umudu anlatan sözsüz bir iletişim motifidir.",
+                placement: "Beyaz gömlek yaka ucu ve tişört ön panelinde odak noktası olarak kullanılması önerilir.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M18 10 Q22 50 18 90" stroke="#4D6B2A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M19 30 Q35 28 44 25" stroke="#4D6B2A" stroke-width="2.5" fill="none"/>
+                    <path d="M19 45 Q42 42 56 38" stroke="#4D6B2A" stroke-width="2.5" fill="none"/>
+                    <path d="M19 55 Q42 58 56 62" stroke="#4D6B2A" stroke-width="2.5" fill="none"/>
+                    <path d="M19 70 Q35 72 44 75" stroke="#4D6B2A" stroke-width="2.5" fill="none"/>
+                    ${[
+                        {cx: 48, cy: 23}, {cx: 64, cy: 36}, {cx: 64, cy: 64}, {cx: 48, cy: 77}
+                    ].map(f => `
+                        <g transform="translate(${f.cx},${f.cy})">
+                            ${[0,60,120,180,240,300].map(a => `<circle cx="${Math.cos(a*Math.PI/180)*7}" cy="${Math.sin(a*Math.PI/180)*7}" r="4.8" fill="#E07A6B" stroke="#C05647" stroke-width="1"/>`).join('')}
+                            <circle cx="0" cy="0" r="4" fill="#F4C430" stroke="#D99B00" stroke-width="1"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 2,
+                name: "Pembe Yıldız Çiçeği ve Yapraklı Dal",
+                technique: "İğne Oyası",
+                meaning: "Zarafet, neşe ve doğaya bağlılığı temsil eder. İnce iğne düğümleriyle işlenen bu motif, genç kızların hayallerini ve yaşama sevincini yansıtır.",
+                placement: "Kot ceket omuz robası ve cep kapağı detaylarında estetik bir vurgu oluşturur.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M62 22 L78 12 L74 30 Z" fill="#5B7030" stroke="#3F501E" stroke-width="1.2"/>
+                    <path d="M68 48 L86 44 L76 58 Z" fill="#5B7030" stroke="#3F501E" stroke-width="1.2"/>
+                    <line x1="35" y1="45" x2="62" y2="42" stroke="#5B7030" stroke-width="2"/>
+                    <line x1="35" y1="45" x2="28" y2="25" stroke="#5B7030" stroke-width="2"/>
+                    <line x1="35" y1="45" x2="22" y2="48" stroke="#5B7030" stroke-width="2"/>
+                    <line x1="35" y1="45" x2="32" y2="68" stroke="#5B7030" stroke-width="2"/>
+                    ${[
+                        {cx: 28, cy: 24, r: 10}, {cx: 20, cy: 48, r: 10}, {cx: 32, cy: 70, r: 10}, {cx: 62, cy: 40, r: 15}
+                    ].map(f => `
+                        <g transform="translate(${f.cx},${f.cy})">
+                            ${[0,72,144,216,288].map(a => `<ellipse cx="${Math.cos(a*Math.PI/180)*(f.r*0.55)}" cy="${Math.sin(a*Math.PI/180)*(f.r*0.55)}" rx="${f.r*0.42}" ry="${f.r*0.32}" transform="rotate(${a})" fill="#EC4899" stroke="#FCE7F3" stroke-width="1.2"/>`).join('')}
+                            <circle cx="0" cy="0" r="${f.r*0.22}" fill="#FBCFE8"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 3,
+                name: "Turuncu-Beyaz Yelpaze Çiçeği",
+                technique: "İğne Oyası",
+                meaning: "Canlılık, umut, saf duygular ve yaşam enerjisini ifade eder. Turuncu ve beyazın uyumu içtenliği ve sıcakkanlılığı simgeler.",
+                placement: "Tişört yaka çevresi veya omuz hattı boyunca ritmik şekilde yerleştirilebilir.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M22 82 Q50 55 78 24" stroke="#1E6B2B" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <g transform="translate(56,34) rotate(-35)">
+                        ${[-60,-30,0,30,60].map(a => `<path d="M0 0 L${Math.sin(a*Math.PI/180)*24} ${-Math.cos(a*Math.PI/180)*24} A6 6 0 0 1 ${Math.sin((a+25)*Math.PI/180)*24} ${-Math.cos((a+25)*Math.PI/180)*24} Z" fill="#EA580C" stroke="#9A3412" stroke-width="1"/>`).join('')}
+                        <circle cx="0" cy="-6" r="6" fill="#FFFFFF"/>
+                    </g>
+                    <g transform="translate(32,62) rotate(-35)">
+                        ${[-60,-30,0,30,60].map(a => `<path d="M0 0 L${Math.sin(a*Math.PI/180)*21} ${-Math.cos(a*Math.PI/180)*21} A5 5 0 0 1 ${Math.sin((a+25)*Math.PI/180)*21} ${-Math.cos((a+25)*Math.PI/180)*21} Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>`).join('')}
+                        <circle cx="0" cy="-5" r="5.5" fill="#EA580C"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 4,
+                name: "Mor Menekşe ve Tomurcuklu Dal",
+                technique: "Tığ Oyası",
+                meaning: "Alçakgönüllülük, sabır ve inceliği simgeler. Mor menekşe Anadolu kültüründe vefa ve zarafetin en zarif sembollerinden biridir.",
+                placement: "Beyaz gömlek kol manşeti ve ön klapa kenarı süslemesinde zarif bir görünüm sağlar.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M16 14 L52 86" stroke="#6B7A2C" stroke-width="3.5" fill="none"/>
+                    <path d="M26 34 Q42 26 46 36 Q34 42 26 34 Z" fill="#6B7A2C"/>
+                    <path d="M40 62 Q24 68 28 78 Q40 74 40 62 Z" fill="#6B7A2C"/>
+                    ${[{cx: 62, cy: 32}, {cx: 54, cy: 66}].map(f => `
+                        <g transform="translate(${f.cx},${f.cy})">
+                            ${[0,72,144,216,288].map(a => `<ellipse cx="${Math.cos(a*Math.PI/180)*9}" cy="${Math.sin(a*Math.PI/180)*9}" rx="7.5" ry="5.5" transform="rotate(${a})" fill="#7E3AF2" stroke="#5B21B6" stroke-width="1"/>`).join('')}
+                            <circle cx="0" cy="0" r="4.5" fill="#FFFFFF" stroke="#7E3AF2" stroke-width="1.2"/>
+                            <circle cx="8" cy="11" r="3" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 5,
+                name: "Çarkıfelek / Güneş Halkası Oyası",
+                technique: "Tığ Oyası",
+                meaning: "Süreklilik, birlik, dayanışma ve bereket anlamı taşır. Güneş formundaki halkalar yaşam döngüsünü ve toplumsal kenetlenmeyi temsil eder.",
+                placement: "Kot ceket sırt veya ön göğüs bölümü merkez motifi olarak güçlü bir odak oluşturur.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <g transform="translate(38,54)">
+                        <circle cx="0" cy="0" r="19" fill="none" stroke="#F8FAFC" stroke-width="6"/>
+                        <circle cx="0" cy="0" r="24" fill="none" stroke="#E2E8F0" stroke-width="3" stroke-dasharray="4 3"/>
+                        <circle cx="0" cy="0" r="13" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+                    </g>
+                    <g transform="translate(64,44)">
+                        <circle cx="0" cy="0" r="19" fill="none" stroke="#4D8B31" stroke-width="6"/>
+                        <circle cx="0" cy="0" r="24" fill="none" stroke="#3A6B24" stroke-width="3" stroke-dasharray="4 3"/>
+                        <circle cx="0" cy="0" r="13" fill="none" stroke="#86EFAC" stroke-width="1.5"/>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 6,
+                name: "Mavi-Beyaz Papatya Oyası",
+                technique: "Tığ Oyası",
+                meaning: "Temizlik, içtenlik, huzur ve sadakati simgeler. Mavi ve beyazın ferah uyumu gökyüzünü ve duru sevgiyi anlatır.",
+                placement: "Denim (kot) kumaş yüzeylerle ton sür ton uyum ve kontrast oluşturacak şekilde kullanılır.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M18 22 Q45 45 24 84" stroke="#5B7030" stroke-width="3" fill="none"/>
+                    ${[{cx: 60, cy: 32, r: 18}, {cx: 48, cy: 68, r: 17}].map(f => `
+                        <g transform="translate(${f.cx},${f.cy})">
+                            ${[0,45,90,135,180,225,270,315].map(a => `
+                                <g transform="rotate(${a})">
+                                    <ellipse cx="${f.r*0.62}" cy="0" rx="${f.r*0.45}" ry="${f.r*0.26}" fill="#2B5B9E"/>
+                                    <ellipse cx="${f.r*0.45}" cy="0" rx="${f.r*0.32}" ry="${f.r*0.18}" fill="#FFFFFF"/>
+                                </g>
+                            `).join('')}
+                            <circle cx="0" cy="0" r="${f.r*0.28}" fill="#FACC15" stroke="#CA8A04" stroke-width="1"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 7,
+                name: "Sarı Pullu Zincir / Dalga Halkası",
+                technique: "Tığ Oyası",
+                meaning: "Bolluk, bereket, ışık ve neşeyi temsil eder. Altın sarısı iplikler ve ışıltılı pullar güneşin enerjisini ve şenlik duygusunu yansıtır.",
+                placement: "Tişört etek ucu ve cep bordürü şeritlerinde hareketli bir kenar detayı olarak uygulanır.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    ${[{cx: 36, cy: 26}, {cx: 64, cy: 50}, {cx: 36, cy: 74}].map(w => `
+                        <g transform="translate(${w.cx},${w.cy})">
+                            <circle cx="0" cy="0" r="17" fill="none" stroke="#EAB308" stroke-width="6" stroke-dasharray="3 2"/>
+                            <circle cx="0" cy="0" r="21" fill="none" stroke="#CA8A04" stroke-width="2" stroke-dasharray="2 4"/>
+                            <circle cx="0" cy="0" r="9" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+                            <circle cx="-14" cy="-8" r="2" fill="#FEF08A"/>
+                            <circle cx="14" cy="8" r="2" fill="#FEF08A"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 8,
+                name: "Turuncu-Beyaz Kirpikli Halkalı Oya",
+                technique: "İğne Oyası",
+                meaning: "Coşku, yaratıcılık ve sözsüz sevgi mesajını taşır. İğne oyasına özgü zarif kirpik detayları sabrı ve ince işçiliği gösterir.",
+                placement: "Gömlek yaka ve ön pat detaylarında dikkat çekici bir el işçiliği dokusu katar.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M22 76 L38 56 L22 36" stroke="#3B5E2B" stroke-width="4" fill="none"/>
+                    <g transform="translate(46,56)">
+                        <ellipse cx="-12" cy="-12" rx="12" ry="6" transform="rotate(-30)" fill="none" stroke="#F8FAFC" stroke-width="3.5"/>
+                        <ellipse cx="-12" cy="12" rx="12" ry="6" transform="rotate(30)" fill="none" stroke="#F8FAFC" stroke-width="3.5"/>
+                    </g>
+                    ${[{cx: 54, cy: 26}, {cx: 74, cy: 46}, {cx: 66, cy: 74}].map(h => `
+                        <g transform="translate(${h.cx},${h.cy})">
+                            <circle cx="0" cy="0" r="10" fill="none" stroke="#EA580C" stroke-width="5"/>
+                            <line x1="6" y1="-8" x2="12" y2="-15" stroke="#EA580C" stroke-width="1.5"/>
+                            <line x1="9" y1="-5" x2="16" y2="-10" stroke="#EA580C" stroke-width="1.5"/>
+                            <line x1="10" y1="-1" x2="18" y2="-4" stroke="#EA580C" stroke-width="1.5"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 9,
+                name: "Üçlü Lale / Tomurcuk Küpesi Oyası",
+                technique: "İğne Oyası",
+                meaning: "Zarafet, umut, gençlik ve yeniden doğuşu simgeler. Türk sanatının baş tacı olan lale formu, baharın müjdecisi olarak kıyafetlere taşınır.",
+                placement: "Kot ceket cep üstü ve yaka köşelerinde sallantılı üç boyutlu bir detay olarak yer alır.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M35 16 L75 44" stroke="#65A30D" stroke-width="3.5" fill="none"/>
+                    <path d="M55 30 L42 42 L58 46 Z" fill="#65A30D"/>
+                    ${[
+                        {x: 28, y: 42, c: "#DC2626", rot: 35},
+                        {x: 34, y: 64, c: "#F472B6", rot: 25},
+                        {x: 52, y: 74, c: "#E11D48", rot: 15}
+                    ].map(t => `
+                        <g transform="translate(${t.x},${t.y}) rotate(${t.rot})">
+                            <rect x="-7" y="0" width="14" height="14" rx="4" fill="${t.c}"/>
+                            <circle cx="-6" cy="15" r="2.5" fill="${t.c}"/>
+                            <circle cx="0" cy="17" r="2.5" fill="${t.c}"/>
+                            <circle cx="6" cy="15" r="2.5" fill="${t.c}"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            },
+            {
+                id: 10,
+                name: "Katmerli Bordo Çilek / Dağ Çiçeği",
+                technique: "İğne Oyası",
+                meaning: "Sabır, emek, bereket ve köklü kültürel mirasa bağlılığı temsil eder. Katmerli yapısı Anadolu kadınının el emeğinin zenginliğini simgeler.",
+                placement: "Kot ceket arka roba veya geniş ön yüzey tasarımlarında görkemli bir imza motifi olur.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <path d="M50 18 L30 34 M50 18 L40 38 M50 18 L50 40 M50 18 L60 38 M50 18 L70 34" stroke="#7C9A3D" stroke-width="4" stroke-linecap="round"/>
+                    ${[
+                        {cx: 26, cy: 46}, {cx: 74, cy: 46},
+                        {cx: 34, cy: 62}, {cx: 50, cy: 64}, {cx: 66, cy: 62},
+                        {cx: 42, cy: 78}, {cx: 58, cy: 78}
+                    ].map(b => `
+                        <g transform="translate(${b.cx},${b.cy})">
+                            <circle cx="0" cy="0" r="9.5" fill="#991B1B" stroke="#7F1D1D" stroke-width="1.2"/>
+                            <circle cx="0" cy="0" r="11" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="2 2"/>
+                        </g>
+                    `).join('')}
+                </svg>`
+            }
+        ];
+
+        // ==========================================
+        // 2. KIYAFET ŞABLONLARI VE RENK PALETLERİ
+        // ==========================================
+        const GARMENT_CONFIG = {
+            jacket: {
+                label: "Kot Ceket (Denim)",
+                colors: [
+                    { name: "Klasik İndigo Kot", fill: "#3B5978", stroke: "#1E3A52", seam: "#F59E0B" },
+                    { name: "Açık Buz Mavisi Kot", fill: "#7BA4C7", stroke: "#4A7298", seam: "#FBBF24" },
+                    { name: "Antrasit Siyah Kot", fill: "#374151", stroke: "#111827", seam: "#D1D5DB" }
+                ],
+                zones: [
+                    { name: "Yaka", x: 50, y: 20 },
+                    { name: "Omuz / Roba", x: 28, y: 28 },
+                    { name: "Cep Kapağı", x: 37, y: 46 },
+                    { name: "Manşet", x: 16, y: 76 }
+                ],
+                getSVG: (c) => `
+                    <svg viewBox="0 0 400 440" class="w-full h-auto drop-shadow-md">
+                        <!-- Sol ve Sağ Kollar -->
+                        <path d="M105 72 L42 135 L58 345 L95 345 L105 175 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M295 72 L358 135 L342 345 L305 345 L295 175 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Manşetler -->
+                        <rect x="57" y="322" width="38" height="23" rx="2" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/>
+                        <rect x="305" y="322" width="38" height="23" rx="2" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/>
+                        <!-- Ana Gövde -->
+                        <path d="M105 72 L155 55 L245 55 L295 72 L295 375 L105 375 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Roba Dikiş Hatları -->
+                        <path d="M105 132 L295 132" stroke="${c.seam}" stroke-width="1.8" stroke-dasharray="5 4"/>
+                        <path d="M150 132 L162 352" stroke="${c.seam}" stroke-width="1.8" stroke-dasharray="5 4"/>
+                        <path d="M250 132 L238 352" stroke="${c.seam}" stroke-width="1.8" stroke-dasharray="5 4"/>
+                        <!-- Bel Kemeri -->
+                        <rect x="105" y="352" width="190" height="23" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/>
+                        <!-- Orta Pat ve Metal Düğmeler -->
+                        <rect x="190" y="95" width="20" height="280" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2"/>
+                        ${[125, 175, 225, 275, 325, 363].map(y => `<circle cx="200" cy="${y}" r="4.5" fill="#D97706" stroke="#78350F" stroke-width="1.2"/>`).join('')}
+                        <!-- Yaka -->
+                        <path d="M155 55 L200 98 L142 115 L132 72 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/>
+                        <path d="M245 55 L200 98 L258 115 L268 72 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5"/>
+                        <!-- Göğüs Cepleri ve Kapakları -->
+                        <path d="M126 165 H176 V220 L151 232 L126 220 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2"/>
+                        <path d="M124 165 H178 V184 L151 194 L124 184 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/>
+                        <circle cx="151" cy="182" r="3.5" fill="#D97706"/>
+                        <path d="M224 165 H274 V220 L249 232 L224 220 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2"/>
+                        <path d="M222 165 H276 V184 L249 194 L222 184 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/>
+                        <circle cx="249" cy="182" r="3.5" fill="#D97706"/>
+                    </svg>
+                `
+            },
+            shirt: {
+                label: "Beyaz Gömlek",
+                colors: [
+                    { name: "Klasik Saf Beyaz", fill: "#FFFFFF", stroke: "#94A3B8", seam: "#CBD5E1" },
+                    { name: "Krem / Ekru Keten", fill: "#FAF3E6", stroke: "#B8A99A", seam: "#D6C7B6" },
+                    { name: "Açık Gök Mavisi", fill: "#E0F2FE", stroke: "#7DD3FC", seam: "#BAE6FD" }
+                ],
+                zones: [
+                    { name: "Yaka Ucu", x: 50, y: 19 },
+                    { name: "Ön Pat", x: 50, y: 45 },
+                    { name: "Göğüs Cebi", x: 64, y: 38 },
+                    { name: "Kol Manşeti", x: 84, y: 76 }
+                ],
+                getSVG: (c) => `
+                    <svg viewBox="0 0 400 440" class="w-full h-auto drop-shadow-md">
+                        <!-- Kollar -->
+                        <path d="M108 68 L44 135 L60 348 L94 348 L108 168 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M292 68 L356 135 L340 348 L306 348 L292 168 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Manşetler -->
+                        <rect x="59" y="320" width="35" height="28" rx="2" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/>
+                        <rect x="306" y="320" width="35" height="28" rx="2" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/>
+                        <!-- Gövde -->
+                        <path d="M108 68 L158 50 L242 50 L292 68 L292 375 Q200 392 108 375 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Düğme Patı -->
+                        <rect x="192" y="88" width="16" height="294" fill="${c.fill}" stroke="${c.seam}" stroke-width="1.8"/>
+                        ${[118, 165, 212, 259, 306, 353].map(y => `<circle cx="200" cy="${y}" r="3.5" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>`).join('')}
+                        <!-- Gömlek Yakası -->
+                        <path d="M158 50 L200 88 L152 118 L142 66 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/>
+                        <path d="M242 50 L200 88 L248 118 L258 66 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2"/>
+                        <!-- Tek Göğüs Cebi -->
+                        <path d="M225 148 H273 V198 L249 210 L225 198 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2"/>
+                        <line x1="225" y1="158" x2="273" y2="158" stroke="${c.seam}" stroke-width="1.5"/>
+                    </svg>
+                `
+            },
+            tshirt: {
+                label: "Basic Tişört",
+                colors: [
+                    { name: "Pamuk Beyaz", fill: "#FFFFFF", stroke: "#94A3B8", seam: "#CBD5E1" },
+                    { name: "Doğal Bej / Kum", fill: "#F5ECE0", stroke: "#B5A491", seam: "#D6C7B6" },
+                    { name: "Siyah Pamuklu", fill: "#262626", stroke: "#0F172A", seam: "#525252" },
+                    { name: "Adaçayı Yeşili", fill: "#DCE7DC", stroke: "#84A584", seam: "#A3C1A3" }
+                ],
+                zones: [
+                    { name: "Yaka Çevresi", x: 50, y: 20 },
+                    { name: "Göğüs Paneli", x: 50, y: 38 },
+                    { name: "Kol Ucu", x: 18, y: 36 },
+                    { name: "Etek Ucu", x: 50, y: 78 }
+                ],
+                getSVG: (c) => `
+                    <svg viewBox="0 0 400 440" class="w-full h-auto drop-shadow-md">
+                        <!-- Tişört Ana Formu -->
+                        <path d="M148 56 C168 84 232 84 252 56 L300 72 L365 142 L322 186 L292 158 L292 380 L108 380 L108 158 L78 186 L35 142 L100 72 Z"
+                              fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.8" stroke-linejoin="round"/>
+                        <!-- Bisiklet Yaka Ribanası -->
+                        <path d="M148 56 C168 84 232 84 252 56 C234 66 166 66 148 56 Z" fill="${c.seam}" stroke="${c.stroke}" stroke-width="2"/>
+                        <path d="M142 60 C166 94 234 94 258 60" fill="none" stroke="${c.seam}" stroke-width="2" stroke-dasharray="4 3"/>
+                        <!-- Kol ve Etek Ucu Reçme Dikişleri -->
+                        <line x1="42" y1="135" x2="84" y2="178" stroke="${c.seam}" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <line x1="358" y1="135" x2="316" y2="178" stroke="${c.seam}" stroke-width="1.8" stroke-dasharray="4 3"/>
+                        <line x1="108" y1="364" x2="292" y2="364" stroke="${c.seam}" stroke-width="1.8" stroke-dasharray="5 3"/>
+                    </svg>
+                `
+            }
+        };
+
+        // ==========================================
+        // 3. UYGULAMA DURUM YÖNETİMİ (STATE)
+        // ==========================================
+        let state = {
+            garment: 'jacket',
+            colorIndex: 0,
+            selectedCatalogMotifId: 1,
+            placedMotifs: [], // { uid, motifId, x, y, scale, rotation }
+            selectedPlacedUid: null,
+            history: []
+        };
+
+        let dragInfo = {
+            isDraggingPlaced: false,
+            uid: null,
+            startX: 0,
+            startY: 0,
+            origX: 0,
+            origY: 0
+        };
+
+        // ==========================================
+        // 4. BAŞLATMA VE ARAYÜZ OLUŞTURMA
+        // ==========================================
+        window.onload = function () {
+            renderGarment();
+            renderMotifPalette();
+            selectCatalogMotif(1);
+
+            // Eğer sayfa bir QR kod hikaye bağlantısıyla açıldıysa (?hikaye=... veya #hikaye=...) doğrudan hikaye kartını göster
+            checkIncomingStoryParam();
+        };
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+        }
+
+        // Sol Panel: Kıyafet ve Renk Seçimi
+        function selectGarment(garmentKey) {
+            state.garment = garmentKey;
+            state.colorIndex = 0;
+
+            document.querySelectorAll('.garment-btn').forEach(btn => {
+                btn.classList.remove('border-[#2B4C65]', 'bg-[#F2F6F9]');
+                btn.classList.add('border-[#E6DFD3]', 'bg-white');
+            });
+            const activeBtn = document.getElementById(`btn-garment-${garmentKey}`);
+            activeBtn.classList.remove('border-[#E6DFD3]', 'bg-white');
+            activeBtn.classList.add('border-[#2B4C65]', 'bg-[#F2F6F9]');
+
+            renderGarment();
+            showToast(`${GARMENT_CONFIG[garmentKey].label} şablonu seçildi.`);
+        }
+
+        function selectGarmentColor(idx) {
+            state.colorIndex = idx;
+            renderGarment();
+        }
+
+        function renderGarment() {
+            const cfg = GARMENT_CONFIG[state.garment];
+            const colorObj = cfg.colors[state.colorIndex];
+
+            // Ana SVG çizimi
+            document.getElementById('garment-svg-container').innerHTML = cfg.getSVG(colorObj);
+
+            // Renk seçeneklerini güncelle
+            const swatchContainer = document.getElementById('color-swatches');
+            swatchContainer.innerHTML = cfg.colors.map((c, idx) => `
+                <button onclick="selectGarmentColor(${idx})"
+                        title="${c.name}"
+                        style="background-color: ${c.fill};"
+                        class="w-7 h-7 rounded-full border-2 transition transform hover:scale-110 ${idx === state.colorIndex ? 'border-[#B84A39] ring-2 ring-[#B84A39]/30 scale-110' : 'border-slate-300'}">
+                </button>
+            `).join('');
+
+            // Rehber bölge rozetlerini güncelle
+            const zonesLayer = document.getElementById('zone-badges-layer');
+            zonesLayer.innerHTML = cfg.zones.map(z => `
+                <div style="left: ${z.x}%; top: ${z.y}%;"
+                     class="zone-badge -translate-x-1/2 -translate-y-1/2 absolute px-2 py-0.5 rounded-full bg-white/85 text-[#4A3F37] border border-[#D6CCC2] text-[10px] font-semibold shadow-sm">
+                    ${z.name}
+                </div>
+            `).join('');
+            toggleZoneBadges();
+        }
+
+        function toggleZoneBadges() {
+            const visible = document.getElementById('toggle-zones').checked;
+            document.getElementById('zone-badges-layer').style.display = visible ? 'block' : 'none';
+        }
+
+        // Sağ Panel: 10 Geleneksel Oya Motifi Kataloğu
+        function renderMotifPalette() {
+            const palette = document.getElementById('motifs-palette');
+            palette.innerHTML = OYA_MOTIFS.map(m => `
+                <div draggable="true"
+                     ondragstart="handlePaletteDragStart(event, ${m.id})"
+                     ondragend="handlePaletteDragEnd()"
+                     onclick="selectCatalogMotif(${m.id})"
+                     ondblclick="addMotifToStage(${m.id})"
+                     id="catalog-card-${m.id}"
+                     class="cursor-pointer rounded-xl border-2 border-[#E6DFD3] bg-[#FAF7F2] hover:bg-white p-2 flex items-center gap-2 transition select-none">
+                    <div class="w-11 h-11 rounded-lg bg-white border border-[#E6DFD3] p-1 shrink-0 flex items-center justify-center">
+                        ${m.svg}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-bold text-[#8C3B2B]">Motif ${m.id}</div>
+                        <div class="text-[11px] font-semibold text-[#2D2622] leading-tight line-clamp-2">${m.name}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectCatalogMotif(motifId) {
+            state.selectedCatalogMotifId = motifId;
+            const m = OYA_MOTIFS.find(item => item.id === motifId);
+            if (!m) return;
+
+            // Kart vurgusunu güncelle
+            document.querySelectorAll('[id^="catalog-card-"]').forEach(el => {
+                el.classList.remove('border-[#8C3B2B]', 'bg-white', 'shadow-sm');
+                el.classList.add('border-[#E6DFD3]', 'bg-[#FAF7F2]');
+            });
+            const activeCard = document.getElementById(`catalog-card-${motifId}`);
+            if (activeCard) {
+                activeCard.classList.remove('border-[#E6DFD3]', 'bg-[#FAF7F2]');
+                activeCard.classList.add('border-[#8C3B2B]', 'bg-white', 'shadow-sm');
+            }
+
+            // Bilgi Kartını Güncelle
+            document.getElementById('info-technique').textContent = m.technique;
+            document.getElementById('info-title').textContent = `${m.id}. ${m.name}`;
+            document.getElementById('info-preview-svg').innerHTML = m.svg;
+            document.getElementById('info-meaning').textContent = m.meaning;
+            document.getElementById('info-placement').textContent = m.placement;
+        }
+
+        function addCurrentMotifToStage() {
+            addMotifToStage(state.selectedCatalogMotifId);
+        }
+
+        // ==========================================
+        // 5. SÜRÜKLE-BIRAK VE SAHNE YÖNETİMİ
+        // ==========================================
+        function handlePaletteDragStart(e, motifId) {
+            selectCatalogMotif(motifId);
+            e.dataTransfer.setData('text/plain', String(motifId));
+            document.querySelectorAll('.zone-badge').forEach(b => b.classList.add('zone-highlight'));
+        }
+
+        function handlePaletteDragEnd() {
+            document.querySelectorAll('.zone-badge').forEach(b => b.classList.remove('zone-highlight'));
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            handlePaletteDragEnd();
+            const motifId = parseInt(e.dataTransfer.getData('text/plain'), 10);
+            if (!motifId) return;
+
+            const stage = document.getElementById('design-stage');
+            const rect = stage.getBoundingClientRect();
+            const xPercent = ((e.clientX - rect.left) / rect.width) * 100;
+            const yPercent = ((e.clientY - rect.top) / rect.height) * 100;
+
+            addMotifToStage(motifId, xPercent, yPercent);
+        }
+
+        function saveHistory() {
+            state.history.push(JSON.stringify(state.placedMotifs));
+            if (state.history.length > 25) state.history.shift();
+        }
+
+        function addMotifToStage(motifId, x = null, y = null) {
+            saveHistory();
+            // Koordinat verilmediyse kıyafet merkezine yakın hafif kaydırılmış bir noktaya ekle
+            const offset = (state.placedMotifs.length % 5) * 3;
+            const posX = x !== null ? Math.min(88, Math.max(12, x)) : 48 + offset;
+            const posY = y !== null ? Math.min(88, Math.max(12, y)) : 38 + offset;
+
+            const uid = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            state.placedMotifs.push({
+                uid,
+                motifId,
+                x: posX,
+                y: posY,
+                scale: 100,
+                rotation: 0
+            });
+            state.selectedPlacedUid = uid;
+            renderPlacedMotifs();
+            selectCatalogMotif(motifId);
+        }
+
+        function renderPlacedMotifs() {
+            const layer = document.getElementById('placed-motifs-layer');
+            const emptyHint = document.getElementById('empty-hint');
+            const counter = document.getElementById('motif-counter');
+
+            counter.textContent = `${state.placedMotifs.length} Motif Yerleştirildi`;
+            emptyHint.style.display = state.placedMotifs.length === 0 ? 'block' : 'none';
+
+            layer.innerHTML = state.placedMotifs.map(item => {
+                const m = OYA_MOTIFS.find(o => o.id === item.motifId);
+                const isSelected = item.uid === state.selectedPlacedUid;
+                return `
+                    <div id="${item.uid}"
+                         onmousedown="startMovePlaced(event, '${item.uid}')"
+                         ontouchstart="startMovePlaced(event, '${item.uid}')"
+                         onclick="selectPlacedMotif(event, '${item.uid}')"
+                         style="left: ${item.x}%; top: ${item.y}%; width: 76px; height: 76px; transform: translate(-50%, -50%) scale(${item.scale / 100}) rotate(${item.rotation}deg);"
+                         class="placed-motif ${isSelected ? 'selected z-20' : 'z-10'}">
+                        ${m.svg}
+                    </div>
+                `;
+            }).join('');
+
+            updateControlBar();
+        }
+
+        function selectPlacedMotif(e, uid) {
+            e.stopPropagation();
+            state.selectedPlacedUid = uid;
+            const placed = state.placedMotifs.find(m => m.uid === uid);
+            if (placed) selectCatalogMotif(placed.motifId);
+            renderPlacedMotifs();
+        }
+
+        function deselectMotif(e) {
+            if (e.target.id === 'design-stage' || e.target.id === 'placed-motifs-layer') {
+                state.selectedPlacedUid = null;
+                renderPlacedMotifs();
+            }
+        }
+
+        // Sahne Üzerinde Motif Taşıma (Fare & Dokunmatik)
+        function startMovePlaced(e, uid) {
+            e.stopPropagation();
+            state.selectedPlacedUid = uid;
+            const placed = state.placedMotifs.find(m => m.uid === uid);
+            if (!placed) return;
+
+            selectCatalogMotif(placed.motifId);
+            renderPlacedMotifs();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            dragInfo = {
+                isDraggingPlaced: true,
+                uid,
+                startX: clientX,
+                startY: clientY,
+                origX: placed.x,
+                origY: placed.y
+            };
+        }
+
+        window.addEventListener('mousemove', handleGlobalMove);
+        window.addEventListener('touchmove', handleGlobalMove, { passive: false });
+        window.addEventListener('mouseup', endGlobalMove);
+        window.addEventListener('touchend', endGlobalMove);
+
+        function handleGlobalMove(e) {
+            if (!dragInfo.isDraggingPlaced) return;
+            if (e.cancelable) e.preventDefault();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const stage = document.getElementById('design-stage');
+            const rect = stage.getBoundingClientRect();
+
+            const dxPercent = ((clientX - dragInfo.startX) / rect.width) * 100;
+            const dyPercent = ((clientY - dragInfo.startY) / rect.height) * 100;
+
+            const placed = state.placedMotifs.find(m => m.uid === dragInfo.uid);
+            if (placed) {
+                placed.x = Math.min(92, Math.max(8, dragInfo.origX + dxPercent));
+                placed.y = Math.min(92, Math.max(8, dragInfo.origY + dyPercent));
+                const el = document.getElementById(placed.uid);
+                if (el) {
+                    el.style.left = placed.x + '%';
+                    el.style.top = placed.y + '%';
+                }
+            }
+        }
+
+        function endGlobalMove() {
+            dragInfo.isDraggingPlaced = false;
+        }
+
+        // Ölçeklendirme ve Döndürme Kontrolleri
+        function updateControlBar() {
+            const noSel = document.getElementById('no-selection-msg');
+            const activeCtrl = document.getElementById('active-selection-controls');
+            const placed = state.placedMotifs.find(m => m.uid === state.selectedPlacedUid);
+
+            if (!placed) {
+                noSel.classList.remove('hidden');
+                activeCtrl.classList.add('hidden');
+                return;
+            }
+
+            noSel.classList.add('hidden');
+            activeCtrl.classList.remove('hidden');
+
+            const motifMeta = OYA_MOTIFS.find(m => m.id === placed.motifId);
+            document.getElementById('selected-motif-label').textContent = `${motifMeta.id}. ${motifMeta.name}`;
+            document.getElementById('scale-slider').value = placed.scale;
+            document.getElementById('scale-value-text').textContent = `%${placed.scale}`;
+            document.getElementById('rotate-slider').value = placed.rotation;
+            document.getElementById('rotate-value-text').textContent = `${placed.rotation}°`;
+        }
+
+        function updateSelectedTransform() {
+            const placed = state.placedMotifs.find(m => m.uid === state.selectedPlacedUid);
+            if (!placed) return;
+
+            const scaleVal = parseInt(document.getElementById('scale-slider').value, 10);
+            const rotateVal = parseInt(document.getElementById('rotate-slider').value, 10);
+
+            placed.scale = scaleVal;
+            placed.rotation = rotateVal;
+
+            document.getElementById('scale-value-text').textContent = `%${scaleVal}`;
+            document.getElementById('rotate-value-text').textContent = `${rotateVal}°`;
+
+            const el = document.getElementById(placed.uid);
+            if (el) {
+                el.style.transform = `translate(-50%, -50%) scale(${scaleVal / 100}) rotate(${rotateVal}deg)`;
+            }
+        }
+
+        function duplicateSelectedMotif() {
+            const placed = state.placedMotifs.find(m => m.uid === state.selectedPlacedUid);
+            if (!placed) return;
+            saveHistory();
+            const uid = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            state.placedMotifs.push({
+                uid,
+                motifId: placed.motifId,
+                x: Math.min(90, placed.x + 6),
+                y: Math.min(90, placed.y + 6),
+                scale: placed.scale,
+                rotation: placed.rotation
+            });
+            state.selectedPlacedUid = uid;
+            renderPlacedMotifs();
+            showToast('Motif kopyalandı.');
+        }
+
+        function deleteSelectedMotif() {
+            if (!state.selectedPlacedUid) return;
+            saveHistory();
+            state.placedMotifs = state.placedMotifs.filter(m => m.uid !== state.selectedPlacedUid);
+            state.selectedPlacedUid = null;
+            renderPlacedMotifs();
+            showToast('Seçili motif kaldırıldı.');
+        }
+
+        function undoLastAction() {
+            if (state.history.length === 0) {
+                showToast('Geri alınacak işlem bulunmuyor.');
+                return;
+            }
+            const prev = state.history.pop();
+            state.placedMotifs = JSON.parse(prev);
+            state.selectedPlacedUid = null;
+            renderPlacedMotifs();
+            showToast('Son işlem geri alındı.');
+        }
+
+        function clearCanvas() {
+            if (state.placedMotifs.length === 0) return;
+            saveHistory();
+            state.placedMotifs = [];
+            state.selectedPlacedUid = null;
+            renderPlacedMotifs();
+            showToast('Tasarım sahnesi temizlendi.');
+        }
+
+        // ==========================================
+        // 6. ADIM 4: DİJİTAL KOMBİN KAYDI, PNG ÇIKTI VE QR KOD
+        // ==========================================
+        function openSaveModal() {
+            if (state.placedMotifs.length === 0) {
+                showToast('Lütfen önce kıyafet üzerine en az bir oya motifi yerleştiriniz.');
+                return;
+            }
+
+            const cfg = GARMENT_CONFIG[state.garment];
+            document.getElementById('summary-garment-badge').textContent = `${cfg.label} • ${cfg.colors[state.colorIndex].name}`;
+
+            // Kullanılan benzersiz motifleri listele
+            const uniqueIds = [...new Set(state.placedMotifs.map(p => p.motifId))];
+            const listEl = document.getElementById('summary-motifs-list');
+            listEl.innerHTML = uniqueIds.map(id => {
+                const m = OYA_MOTIFS.find(item => item.id === id);
+                const count = state.placedMotifs.filter(p => p.motifId === id).length;
+                return `
+                    <li class="p-2 rounded-lg bg-white border border-[#E6DFD3]">
+                        <div class="font-bold text-[#8C3B2B]">${m.id}. ${m.name} (${count} adet) — <span class="text-[#2B4C65]">${m.technique}</span></div>
+                        <div class="text-[11px] text-[#4A3F37] mt-0.5">${m.meaning}</div>
+                    </li>
+                `;
+            }).join('');
+
+            // Tasarımın yüksek çözünürlüklü PNG önizlemesini üret
+            generateCompositeSnapshot((dataUrl) => {
+                document.getElementById('snapshot-preview').src = dataUrl;
+            });
+
+            regenerateQRCode();
+            document.getElementById('save-modal').classList.remove('hidden');
+        }
+
+        function closeSaveModal() {
+            document.getElementById('save-modal').classList.add('hidden');
+        }
+
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('help-modal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function buildStoryDataPayload() {
+            const student = document.getElementById('student-name-input').value.trim() || 'Muratpaşa BİLSEM Öğrencisi';
+            const title = document.getElementById('design-title-input').value.trim() || 'Anadolu İzleri İleri Dönüşüm';
+            const cfg = GARMENT_CONFIG[state.garment];
+            const uniqueIds = state.placedMotifs.length > 0
+                ? [...new Set(state.placedMotifs.map(p => p.motifId))]
+                : [state.selectedCatalogMotifId];
+            const codeId = `OYA-2026-${state.garment.toUpperCase().slice(0,3)}-${Math.max(1, state.placedMotifs.length)}`;
+
+            return {
+                t: title,
+                s: student,
+                g: `${cfg.label} (${cfg.colors[state.colorIndex].name})`,
+                m: uniqueIds,
+                c: codeId
+            };
+        }
+
+        function encodeStoryHash(dataObj) {
+            const jsonStr = JSON.stringify(dataObj);
+            return btoa(unescape(encodeURIComponent(jsonStr)));
+        }
+
+        function decodeStoryHash(encoded) {
+            try {
+                const jsonStr = decodeURIComponent(escape(atob(encoded)));
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function regenerateQRCode() {
+            const qrContainer = document.getElementById('qrcode-container');
+            qrContainer.innerHTML = '';
+
+            const dataObj = buildStoryDataPayload();
+            document.getElementById('qr-design-code').textContent = `KOD: ${dataObj.c}`;
+
+            const customBaseUrl = (document.getElementById('base-url-input')?.value || '').trim();
+            const currentHref = window.location.href.split('#')[0].split('?')[0];
+            const effectiveBase = customBaseUrl || (currentHref.startsWith('http') ? currentHref : '');
+
+            let qrPayload = '';
+            if (effectiveBase) {
+                const cleanBase = effectiveBase.replace(/\/$/, '');
+                qrPayload = `${cleanBase}?hikaye=${encodeURIComponent(encodeStoryHash(dataObj))}`;
+            } else {
+                // İnternet adresi girilmediyse telefonda doğrudan okunabilir zengin hikaye metni gömülür
+                const motifStories = dataObj.m.map(id => {
+                    const m = OYA_MOTIFS.find(o => o.id === id);
+                    return m ? `• ${m.name} (${m.technique}): ${m.meaning}` : '';
+                }).filter(Boolean).join('\n');
+
+                qrPayload = `GELENEKTEN GELECEGE: OYA HIKAYESI\nTasarim: ${dataObj.t}\nTasarimci: ${dataObj.s}\nKiyafet: ${dataObj.g}\nKod: ${dataObj.c}\n\nMOTIF HIKAYELERI:\n${motifStories}`;
+            }
+
+            new QRCode(qrContainer, {
+                text: qrPayload,
+                width: 112,
+                height: 112,
+                colorDark: "#1E3A52",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.L
+            });
+        }
+
+        function downloadQRCodePNG() {
+            const qrContainer = document.getElementById('qrcode-container');
+            const canvas = qrContainer.querySelector('canvas');
+            const img = qrContainer.querySelector('img');
+            let dataUrl = '';
+
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (!dataUrl) {
+                showToast('QR kod henüz oluşturulmadı.');
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.download = `QR_Hikaye_Etiketi_${state.garment}.png`;
+            link.href = dataUrl;
+            link.click();
+            showToast('QR kod etiketi PNG olarak indirildi.');
+        }
+
+        function openCurrentStoryPreview() {
+            const dataObj = buildStoryDataPayload();
+            renderStoryModal(dataObj);
+        }
+
+        function renderStoryModal(dataObj) {
+            document.getElementById('story-design-title').textContent = dataObj.t || 'Oya İleri Dönüşüm Tasarımı';
+            document.getElementById('story-student-name').textContent = dataObj.s || 'Muratpaşa BİLSEM Öğrencisi';
+            document.getElementById('story-garment-name').textContent = dataObj.g || 'İleri Dönüşüm Giysi';
+            document.getElementById('story-code-badge').textContent = dataObj.c || 'OYA-2026';
+
+            const motifIds = Array.isArray(dataObj.m) && dataObj.m.length > 0 ? dataObj.m : [1];
+            const cardsHtml = motifIds.map(id => {
+                const m = OYA_MOTIFS.find(item => item.id === Number(id));
+                if (!m) return '';
+                return `
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E2D8C9]">
+                        <div class="w-16 h-16 rounded-xl bg-white border border-[#E2D8C9] p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+                            ${m.svg}
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-sm text-[#8C3B2B]">${m.id}. ${m.name}</span>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#2B4C65] text-white">${m.technique}</span>
+                            </div>
+                            <p class="text-[#2D2622] leading-relaxed">${m.meaning}</p>
+                            <p class="text-[11px] text-[#2E6F40] font-medium">Giysi Uyarlaması: ${m.placement}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('story-motifs-cards').innerHTML = cardsHtml;
+            document.getElementById('story-modal').classList.remove('hidden');
+        }
+
+        function closeStoryModal() {
+            document.getElementById('story-modal').classList.add('hidden');
+        }
+
+        function checkIncomingStoryParam() {
+            const params = new URLSearchParams(window.location.search);
+            let encoded = params.get('hikaye');
+            if (!encoded && window.location.hash.startsWith('#hikaye=')) {
+                encoded = decodeURIComponent(window.location.hash.replace('#hikaye=', ''));
+            }
+            if (encoded) {
+                const decoded = decodeStoryHash(encoded);
+                if (decoded) {
+                    renderStoryModal(decoded);
+                }
+            }
+        }
+
+        // Kıyafet + Yerleştirilmiş Oya Motiflerini Tek Bir Görselde (Canvas) Birleştirme
+        function generateCompositeSnapshot(callback) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 660;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const cfg = GARMENT_CONFIG[state.garment];
+            const garmentSvgStr = cfg.getSVG(cfg.colors[state.colorIndex]);
+
+            svgToImage(garmentSvgStr, 460, 506, (garmentImg) => {
+                ctx.drawImage(garmentImg, 70, 77, 460, 506);
+
+                let loadedCount = 0;
+                const total = state.placedMotifs.length;
+                if (total === 0) {
+                    callback(canvas.toDataURL('image/png'));
+                    return;
+                }
+
+                state.placedMotifs.forEach(item => {
+                    const m = OYA_MOTIFS.find(o => o.id === item.motifId);
+                    svgToImage(m.svg, 120, 120, (motifImg) => {
+                        const px = (item.x / 100) * canvas.width;
+                        const py = (item.y / 100) * canvas.height;
+                        const size = 96 * (item.scale / 100);
+
+                        ctx.save();
+                        ctx.translate(px, py);
+                        ctx.rotate((item.rotation * Math.PI) / 180);
+                        ctx.drawImage(motifImg, -size / 2, -size / 2, size, size);
+                        ctx.restore();
+
+                        loadedCount++;
+                        if (loadedCount === total) {
+                            callback(canvas.toDataURL('image/png'));
+                        }
+                    });
+                });
+            });
+        }
+
+        function svgToImage(svgString, w, h, cb) {
+            const cleanSvg = svgString.includes('xmlns=')
+                ? svgString
+                : svgString.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            const blob = new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = function () {
+                URL.revokeObjectURL(url);
+                cb(img);
+            };
+            img.src = url;
+        }
+
+        function downloadDesignPNG() {
+            const dataUrl = document.getElementById('snapshot-preview').src;
+            if (!dataUrl) return;
+            const link = document.createElement('a');
+            link.download = `Oya_Giysi_Tasarimi_${state.garment}.png`;
+            link.href = dataUrl;
+            link.click();
+            showToast('Tasarım görseli PNG olarak indirildi.');
+        }
+    </script>
+</body>
+</html>
